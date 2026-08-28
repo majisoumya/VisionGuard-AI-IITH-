@@ -9,12 +9,29 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000',
         changeOrigin: true,
+        secure: false,
+        configure: (proxy) => {
+          proxy.on('error', (err) => {
+            // Silently suppress ECONNREFUSED spam when backend is starting
+            if ((err as any).code !== 'ECONNREFUSED') {
+              console.warn('[vite proxy error]:', err.message);
+            }
+          });
+        }
       },
       '/health': {
-        target: 'http://localhost:8000',
+        target: process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000',
         changeOrigin: true,
+        secure: false,
+        configure: (proxy) => {
+          proxy.on('error', (err) => {
+            if ((err as any).code !== 'ECONNREFUSED') {
+              console.warn('[vite proxy error]:', err.message);
+            }
+          });
+        }
       }
     }
   }

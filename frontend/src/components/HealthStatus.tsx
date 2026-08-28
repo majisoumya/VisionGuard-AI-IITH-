@@ -10,7 +10,7 @@ export const HealthStatus: React.FC = () => {
       try {
         const data = await api.getHealth();
         setStatus(data.status);
-        setIsOnline(data.status === 'healthy');
+        setIsOnline(data.status === 'healthy' || data.status === 'ok');
       } catch {
         setStatus('offline');
         setIsOnline(false);

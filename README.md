@@ -20,6 +20,7 @@ live deployed link = "http://ec2-35-154-154-37.ap-south-1.compute.amazonaws.com/
 - [Project Overview](#-project-overview)
 - [System Features](#-system-features)
 - [Architecture & Data Flow](#-architecture--data-flow)
+- [Repository File Structure & Layout](#-repository-file-structure--layout)
 - [AI / ML Technical Approach](#-aiml-technical-approach)
 - [Real-World BIQ2021 Benchmark Dataset & Partitioning](#-real-world-biq2021-benchmark-dataset--partitioning)
 - [Empirical Model Evaluation & Benchmarks](#-empirical-model-evaluation--benchmarks)
@@ -96,6 +97,106 @@ flowchart TD
     end
     
     Decision -->|AnalysisOutputResponse| Client
+```
+
+---
+
+## 📂 Repository File Structure & Layout
+
+```text
+visionguard-ai/
+├── 📁 backend/                        # FastAPI Backend Service & Computer Vision Engine
+│   ├── 📁 app/
+│   │   ├── 📁 api/v1/                 # REST API Routers & Endpoints
+│   │   │   ├── analyses.py            # Analysis history, reports & media streaming
+│   │   │   ├── analyze.py             # Single image evaluation endpoint
+│   │   │   ├── batch.py               # Fault-tolerant batch analysis endpoint
+│   │   │   └── router.py              # Root v1 API router aggregation
+│   │   ├── 📁 core/                   # Global application configuration & database engine
+│   │   │   ├── config.py              # Environment variables & CORS settings
+│   │   │   └── database.py            # SQLAlchemy 2.0 connection pool & sessionmaker
+│   │   ├── 📁 ml/                     # ML Inference & Feature Extractor module
+│   │   │   ├── feature_extractor.py   # 15-D OpenCV & NumPy physical feature engine
+│   │   │   ├── heatmap_engine.py      # Spatial patch-grid analyzer & JET interpolator
+│   │   │   ├── model_loader.py        # In-memory Random Forest singleton loader
+│   │   │   └── 📁 models/             # Production model weights (.joblib) & metadata
+│   │   ├── 📁 models/                 # SQLAlchemy ORM database models (Analyses, Issues)
+│   │   ├── 📁 schemas/                # Pydantic v2 validation & response DTOs
+│   │   ├── 📁 services/               # Business logic (analysis, validation, XAI, batch)
+│   │   └── main.py                    # FastAPI application initialization & lifespan manager
+│   ├── 📁 tests/                      # Automated QA & Testing Suite (51/51 pytest tests)
+│   ├── 📁 uploads/                    # Local storage volume for uploads & generated heatmaps
+│   ├── conftest.py                    # Shared pytest fixtures & test client setup
+│   ├── requirements.txt               # Backend Python dependencies
+│   └── supabase_schema.sql            # PostgreSQL schema definition for Supabase
+│
+├── 📁 frontend/                       # React 18 + TypeScript + Vite + Tailwind CSS SPA
+│   ├── 📁 src/
+│   │   ├── 📁 components/             # Reusable UI & Data Visualization components
+│   │   │   ├── Dropzone.tsx           # Drag-and-drop upload zone with preview
+│   │   │   ├── ExplainabilityCard.tsx # Grounded XAI factor attribution panel
+│   │   │   ├── HeatmapViewer.tsx      # Interactive original vs heatmap comparison viewer
+│   │   │   ├── Navbar.tsx             # Theme toggling & navigation bar
+│   │   │   ├── OpticalRadarChart.tsx  # 15-D optical radar polygon chart
+│   │   │   ├── PhysicalAttributionAnalytics.tsx # Vertical analytics with Up/Down sorting
+│   │   │   ├── ProbabilityDonutChart.tsx # Multi-defect class probability donut chart
+│   │   │   ├── QualityGauge.tsx       # SVG animated semi-circle quality score gauge
+│   │   │   ├── Recommendations.tsx    # Domain-specific physical fix recommendations
+│   │   │   └── StatisticsGrid.tsx     # 15-D physical statistics badge matrix
+│   │   ├── 📁 context/                # Global ThemeContext (Dark/Light mode persistence)
+│   │   ├── 📁 pages/                  # Top-level application pages
+│   │   │   ├── AnalyzePage.tsx        # Single image evaluation & live analytics dashboard
+│   │   │   ├── BatchPage.tsx          # Multi-image batch processing view
+│   │   │   ├── HistoryPage.tsx        # Searchable, filterable historical analyses table
+│   │   │   └── ReportDetailPage.tsx   # Full-width dedicated multi-page report view
+│   │   ├── 📁 services/               # Axios/Fetch API client with relative routing
+│   │   ├── 📁 types/                  # TypeScript interfaces & API schema contracts
+│   │   ├── App.tsx                    # Multi-page router & navigation state manager
+│   │   └── main.tsx                   # React root entrypoint
+│   ├── package.json                   # Frontend dependencies & scripts
+│   ├── tailwind.config.js             # Tailwind CSS custom themes & animations
+│   ├── tsconfig.json                  # TypeScript compiler settings
+│   └── vite.config.ts                 # Vite bundler & reverse proxy configuration
+│
+├── 📁 ml/                             # Machine Learning Training, Datasets & Benchmarks
+│   ├── 📁 datasets/                   # Kaggle BIQ2021 & master manifest datasets
+│   │   └── manifest.csv               # 12,480-sample unified training manifest
+│   ├── 📁 evaluation/                 # Model evaluation metrics, confusion matrix & reports
+│   │   ├── confusion_matrix.txt       # Formatted 7-class test confusion matrix
+│   │   ├── evaluation_summary.json    # Machine-readable evaluation JSON payload
+│   │   └── feature_importance.txt     # Ranked Gini feature importance list
+│   ├── 📁 models/                     # Serialized Random Forest model artifacts (.joblib)
+│   │   ├── feature_names.json         # 15-D ordered feature list
+│   │   ├── model_metadata.json        # Hyperparameters, metrics & version v2.1.0
+│   │   ├── quality_classifier.joblib  # 150-tree Random Forest Classifier
+│   │   └── quality_regressor.joblib   # 150-tree Random Forest Regressor
+│   └── 📁 training/                   # Model training and dataset preprocessing pipelines
+│       ├── generate_dataset.py        # Controlled optical degradation generator
+│       ├── process_real_dataset.py    # Multi-core feature extractor for 12,000 images
+│       └── train.py                   # Dual-head Random Forest training script
+│
+├── 📁 docker/                         # Multi-Stage Docker Container Configurations
+│   ├── Dockerfile.backend             # Production Python 3.11 + OpenCV + Uvicorn image
+│   ├── Dockerfile.frontend            # Production Node.js 20 build + Nginx alpine image
+│   ├── default.conf.template          # Dynamic Nginx template with PORT & BACKEND_URL
+│   └── nginx.conf                     # Nginx reverse proxy configuration
+│
+├── 📁 docs/                           # Comprehensive Enterprise Documentation
+│   ├── 📁 architecture/               # System architecture & design principles
+│   ├── 📁 api/                        # REST API reference & schemas
+│   ├── 📁 deployment/                 # AWS EC2, GCP Cloud Run, Render & Docker guides
+│   │   ├── aws_ec2_deployment.md      # AWS EC2 Docker Compose step-by-step manual
+│   │   ├── docker_deployment.md       # Master Docker & Free Cloud deployment guide
+│   │   └── gcp_docker_hub_deployment.md # GCP Cloud Run deployment manual
+│   ├── 📁 features/                   # Deep dives into CV extraction, XAI & Heatmaps
+│   ├── 📁 models/                     # Model benchmarks & training results
+│   ├── 📁 testing/                    # 51-test QA suite & edge case documentation
+│   └── README.md                      # Technical documentation index
+│
+├── Dockerfile                         # All-in-one multi-stage production Dockerfile
+├── docker-compose.yml                 # Local & production Docker container orchestration
+├── requirements.txt                   # Root Python dependencies
+└── README.md                          # Master project documentation
 ```
 
 ---

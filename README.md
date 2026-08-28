@@ -12,7 +12,7 @@
 VisionGuard AI is a production-grade, privacy-first Computer Vision (CV) and Machine Learning (ML) platform engineered to assess optical image quality, detect multiple defect vectors (defocus blur, sensor noise, underexposure, overexposure, and severe compression artifacts), localize spatial degradations using continuous patch-based heatmaps, and provide mathematically grounded Explainable AI (XAI) decision rationales.
 
 You must check it --
-live deployed link = 
+live deployed link = "http://ec2-35-154-154-37.ap-south-1.compute.amazonaws.com/"
 ---
 
 ## 📑 Table of Contents
@@ -542,25 +542,104 @@ docker compose up --build -d
 
 ---
 
-### ☁️ Step 9: Free Cloud Deployment (Render.com & Hugging Face Spaces)
+### ☁️ Step 9: AWS EC2 Production Cloud Deployment (Docker Compose & `.env`)
 
-You can deploy the Docker container to **100% free cloud platforms** with zero hosting fees:
+This project is deployed to **AWS EC2** using Docker Compose for container orchestration and internal network isolation:
 
-#### Option A: Render.com (Recommended Full-Stack Free Web Service)
-1. Sign up at [https://render.com](https://render.com) using your GitHub account.
-2. Click **New +** $\rightarrow$ **Web Service** $\rightarrow$ Link your `visionguard-ai` repository.
-3. Configure:
-   * **Runtime**: `Docker`
-   * **Dockerfile Path**: `Dockerfile`
-   * **Instance Type**: `Free` (512MB RAM)
-4. Add Environment Variable:
-   * `PORT` = `8000`
-5. Click **Deploy Web Service**. Render builds the image and provides a live public HTTPS URL (e.g. `https://visionguard-ai.onrender.com`).
+#### 1. Push Images to Docker Hub (Local Machine):
+```bash
+# Build and push both microservices to Docker Hub
+docker build -f docker/Dockerfile.frontend -t YOUR_DOCKERHUB_USERNAME/visionguard-frontend:latest .
+docker build -f docker/Dockerfile.backend -t YOUR_DOCKERHUB_USERNAME/visionguard-backend:latest .
 
-#### Option B: Hugging Face Spaces (Free 16GB RAM for AI/ML)
-1. Create a new Space at [https://huggingface.co/spaces](https://huggingface.co/spaces).
-2. Set SDK to **Docker** $\rightarrow$ Hardware to **Free (2 vCPU • 16 GB RAM)**.
-3. Push your repository to the Space remote. It will automatically build and host the full application with free continuous HTTPS.
+docker push YOUR_DOCKERHUB_USERNAME/visionguard-frontend:latest
+docker push YOUR_DOCKERHUB_USERNAME/visionguard-backend:latest
+```
+
+#### 2. Launch EC2 Instance & Configure Security Group (AWS Console):
+* **Instance Type**: `t2.micro` *(Ubuntu 24.04 LTS — Free Tier Eligible)*.
+* **Inbound Security Group Rules**:
+  * **Port 80 (HTTP)**: Source `0.0.0.0/0` *(Frontend Web Application)*
+  * **Port 8000 (Custom TCP)**: Source `0.0.0.0/0` *(Backend API & Swagger Docs)*
+  * **Port 22 (SSH)**: Source `0.0.0.0/0` *(Remote Terminal Access)*
+
+#### 3. Connect to EC2 & Install Docker:
+Click **"Connect"** (EC2 Instance Connect in browser) and run:
+```bash
+sudo apt update && sudo apt install -y docker.io docker-compose-v2 && sudo systemctl enable --now docker
+```
+
+#### 4. Create `.env` on EC2 (`nano .env`):
+```env
+APP_NAME=VisionGuard AI
+APP_ENV=production
+DEBUG=False
+PORT=8000
+DATABASE_URL=sqlite:////app/backend/data/visionguard.db
+MAX_UPLOAD_SIZE_MB=25
+MAX_BATCH_SIZE=20
+MAX_BATCH_TOTAL_SIZE_MB=100
+```
+
+#### 5. Create `docker-compose.yml` on EC2 (`nano docker-compose.yml`):
+```yaml
+version: "3.8"
+
+services:
+  backend:
+    image: docker.io/YOUR_DOCKERHUB_USERNAME/visionguard-backend:latest
+    container_name: visionguard-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - visionguard_uploads:/app/backend/uploads
+      - visionguard_data:/app/backend/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    image: docker.io/YOUR_DOCKERHUB_USERNAME/visionguard-frontend:latest
+    container_name: visionguard-frontend
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      - PORT=80
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  visionguard_uploads:
+    driver: local
+  visionguard_data:
+    driver: local
+```
+
+#### 6. Start the Production Stack:
+```bash
+sudo docker compose pull
+sudo docker compose up -d
+```
+* 🌐 **Live Web Application**: `http://YOUR_EC2_PUBLIC_IP`
+* 📖 **Live Swagger API Docs**: `http://YOUR_EC2_PUBLIC_IP:8000/docs`
+* 🩺 **Backend Health Check**: `http://YOUR_EC2_PUBLIC_IP:8000/health`
+
+---
+
+### 🌐 Step 10: Alternative Free Cloud Deployment (Render.com & Hugging Face)
+
+* **Render.com**: Deploy root `Dockerfile` via Web Service $\rightarrow$ *Existing Image from Registry* $\rightarrow$ `docker.io/YOUR_USERNAME/visionguard-ai:latest`.
+* **Hugging Face Spaces**: Deploy using Docker SDK space with 16GB free RAM $\rightarrow$ [Documentation Guide](file:///d:/my%20computer/destop(backup)/IITH/docs/deployment/docker_deployment.md).
+* **Detailed AWS EC2 Guide**: [AWS EC2 Deployment Guide](file:///d:/my%20computer/destop(backup)/IITH/docs/deployment/aws_ec2_deployment.md).
 
 ---
 

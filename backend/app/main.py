@@ -113,6 +113,28 @@ def create_application() -> FastAPI:
     # Mount API v1 Router
     app.include_router(api_v1_router, prefix=settings.API_V1_PREFIX)
 
+    # Optional Single-Container Production SPA Hosting (Render, Hugging Face, Koyeb)
+    frontend_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+    if not frontend_dist.exists():
+        frontend_dist = Path(__file__).resolve().parent.parent / "dist"
+
+    if frontend_dist.exists() and (frontend_dist / "index.html").exists():
+        from fastapi.staticfiles import StaticFiles
+        from fastapi.responses import FileResponse
+
+        assets_dir = frontend_dist / "assets"
+        if assets_dir.exists():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa(full_path: str):
+            if full_path.startswith("api") or full_path.startswith("docs") or full_path.startswith("openapi.json") or full_path == "health":
+                return None
+            target = frontend_dist / full_path
+            if target.is_file():
+                return FileResponse(target)
+            return FileResponse(frontend_dist / "index.html")
+
     return app
 
 

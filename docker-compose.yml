@@ -2,46 +2,32 @@ version: "3.8"
 
 services:
   backend:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.backend
+    image: docker.io/YOUR_DOCKERHUB_USERNAME/visionguard-backend:latest
     container_name: visionguard-backend
-    restart: unless-stopped
+    restart: always
     ports:
       - "8000:8000"
-    environment:
-      - APP_NAME=VisionGuard AI
-      - APP_ENV=production
-      - APP_VERSION=1.0.0
-      - DEBUG=False
-      - HOST=0.0.0.0
-      - PORT=8000
-      - DATABASE_URL=sqlite:////app/backend/data/visionguard.db
-      - MAX_UPLOAD_SIZE_MB=25
-      - MAX_BATCH_SIZE=20
-      - MAX_BATCH_TOTAL_SIZE_MB=100
-      - CORS_ORIGINS=["http://localhost:3000","http://localhost:5173","http://localhost","http://127.0.0.1:3000","http://127.0.0.1:5173"]
+    env_file:
+      - .env
     volumes:
-      # Persist uploaded images and generated heatmaps
       - visionguard_uploads:/app/backend/uploads
-      # Persist SQLite fallback database
       - visionguard_data:/app/backend/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 10s
 
   frontend:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.frontend
+    image: docker.io/YOUR_DOCKERHUB_USERNAME/visionguard-frontend:latest
     container_name: visionguard-frontend
-    restart: unless-stopped
+    restart: always
     ports:
-      - "3000:80"
-      - "5173:80"
+      - "80:80"
+    environment:
+      - PORT=80
+      - BACKEND_URL=http://backend:8000
     depends_on:
       backend:
         condition: service_healthy

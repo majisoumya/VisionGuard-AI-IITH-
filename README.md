@@ -11,6 +11,8 @@
 
 VisionGuard AI is a production-grade, privacy-first Computer Vision (CV) and Machine Learning (ML) platform engineered to assess optical image quality, detect multiple defect vectors (defocus blur, sensor noise, underexposure, overexposure, and severe compression artifacts), localize spatial degradations using continuous patch-based heatmaps, and provide mathematically grounded Explainable AI (XAI) decision rationales.
 
+You must check it --
+live deployed link = 
 ---
 
 ## 📑 Table of Contents
@@ -19,11 +21,10 @@ VisionGuard AI is a production-grade, privacy-first Computer Vision (CV) and Mac
 - [System Features](#-system-features)
 - [Architecture & Data Flow](#-architecture--data-flow)
 - [AI / ML Technical Approach](#-aiml-technical-approach)
-- [Synthetic Dataset Generation & Anti-Leakage Partitioning](#-synthetic-dataset-generation--anti-leakage-partitioning)
+- [Real-World BIQ2021 Benchmark Dataset & Partitioning](#-real-world-biq2021-benchmark-dataset--partitioning)
 - [Empirical Model Evaluation & Benchmarks](#-empirical-model-evaluation--benchmarks)
 - [REST API Reference & Payloads](#-rest-api-reference--payloads)
-- [Local Development Setup](#-local-development-setup)
-- [Docker Container Deployment](#-docker-container-deployment)
+- [Comprehensive Step-by-Step Setup & Execution Guide](#-comprehensive-step-by-step-setup--execution-guide)
 - [Testing & Quality Assurance Suite](#-testing--quality-assurance-suite)
 - [Known Limitations & Edge Failure Cases](#-known-limitations--edge-failure-cases)
 - [Future Engineering Roadmap](#-future-engineering-roadmap)
@@ -134,33 +135,33 @@ Direct raw pixel input to massive black-box neural networks requires substantial
 
 ---
 
-## 🧪 Synthetic Dataset Generation & Anti-Leakage Partitioning
+## 📦 Real-World BIQ2021 Benchmark Dataset & Partitioning
 
-To train a robust model without copyright violations or web scraping bias, we engineered an automated degradation engine ([`ml/training/generate_dataset.py`](file:///d:/my%20computer/destop(backup)/IITH/ml/training/generate_dataset.py)):
+To ensure robust generalization across real-world photography, natural scenes (oceans, skies, macro textures, portraits), and wild sensor variations, the models are trained on the **BIQ2021 (Blind Image Quality 2021)** benchmark dataset:
+
+* **Dataset Source & Download Link**: [BIQ2021 Dataset on Kaggle](https://www.kaggle.com/datasets/nisarahmedrana/biq2021)
+* **Dataset Scale**: **12,000 real-world benchmark images** with human subjective Mean Opinion Scores (MOS) and rating standard deviations.
+* **Controlled Optical Complement**: 480 calibrated multi-severity degradation benchmarks (blur, noise, exposure clipping, compression).
+* **Unified Dataset Size**: **12,480 total samples**.
 
 ```mermaid
 flowchart LR
-    Sources["30 Disjoint Synthetic Source Scenes\n(Circuits, Geometry, Text, Gradients)"]
+    Kaggle["Kaggle BIQ2021 Dataset\n(12,000 Real Images + MOS Annotations)"] --> Ingestion["15-D CV Feature Extraction\n(Multi-Core Parallel Processors)"]
+    Controlled["Controlled Optical Degradations\n(480 Calibrated Samples)"] --> Ingestion
     
-    Sources -->|80% Partition| TrainSources["24 Train Base Scenes"]
-    Sources -->|20% Partition| TestSources["6 Test Base Scenes"]
+    Ingestion --> Master["Unified Manifest: 12,480 Samples"]
+    Master -->|80% Partition| TrainSet["9,983 Train Samples"]
+    Master -->|20% Partition| TestSet["2,497 Held-Out Test Samples"]
     
-    TrainSources -->|Controlled Degradations| TrainSet["384 Training Samples"]
-    TestSources -->|Controlled Degradations| TestSet["96 Unseen Test Samples"]
-    
-    TrainSet --> Model[("Trained Models\nml/models/")]
-    Model --> Eval["Zero-Leakage Benchmark"]
+    TrainSet --> Model[("Trained Dual-Head Random Forests\nml/models/")]
+    Model --> Eval["Zero-Leakage Test Evaluation"]
     TestSet --> Eval
 ```
 
-* **Controlled Degradation Vectors**:
-  - **Clean / Acceptable**: Identity transform with minor nominal variance.
-  - **Blur**: Gaussian blur with kernels $k \in \{5, 11, 21\}$ and $\sigma \in [1.2, 4.0]$.
-  - **Underexposure**: Non-linear gamma scaling $\gamma \in [0.15, 0.50]$.
-  - **Overexposure**: Non-linear gamma scaling $\gamma \in [1.8, 3.5]$ with highlight saturation.
-  - **Noise**: Additive Gaussian sensor noise with variance $\sigma_{\text{noise}} \in [10, 45]$.
-  - **Severe Degradation**: Combinations of high blur, severe noise, downsampling, and aggressive lossy JPEG compression (Quality $10 - 25$).
-* **Anti-Leakage Guarantee**: Partitioning is performed strictly at the **source scene level** (24 train scenes vs. 6 test scenes). No distorted variation of a test scene exists in the training set.
+* **Zero-Leakage 80/20 Stratified Partitioning**:
+  - **Training Partition**: **9,983 samples** across all 7 defect and quality tiers.
+  - **Testing Partition**: **2,497 held-out samples** evaluated for test accuracy and regression calibration.
+  - **Leakage Guarantee**: **Strictly 0%** source scene overlap between train and test partitions.
 
 ---
 
@@ -356,61 +357,210 @@ Content-Type: multipart/form-data
 
 ---
 
-## 💻 Local Development Setup
+## 💻 Comprehensive Step-by-Step Setup & Execution Guide
 
-### Prerequisites
-* Python 3.11+
-* Node.js 18+ & npm
-* `uv` (recommended for fast package installation)
-
-### 1. Clone & Setup Backend
-```powershell
-# Clone the repository
-git clone https://github.com/your-username/visionguard-ai.git
-cd visionguard-ai
-
-# Create virtual environment using uv
-uv venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# Install backend dependencies
-uv pip install -r backend/requirements.txt
-
-# Start FastAPI backend
-cd backend
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-### 2. Setup Frontend
-```powershell
-# In a new terminal window:
-cd frontend
-npm install
-npm run dev
-```
-
-* **Frontend Dashboard**: [http://localhost:5173](http://localhost:5173)
-* **Backend Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
+Follow these sequential steps to clone the repository, install all dependencies, download and place the Kaggle dataset, extract features, train the dual-head ML models (generating `.joblib` files automatically), and launch both the backend and frontend.
 
 ---
 
-## 🐳 Docker Container Deployment
+### ⚙️ Prerequisites & System Requirements
+* **Python**: `3.10+` (Python 3.11 recommended)
+* **Node.js**: `18.0+` & `npm`
+* **Package Manager**: [`uv`](https://github.com/astral-sh/uv) (strongly recommended for 10x faster library installs) or standard `pip`
+* **Git**: Installed and configured
 
-The complete application is containerized with multi-stage Dockerfiles and orchestrated via Docker Compose.
+---
 
-```powershell
-docker compose up --build -d
+### 📥 Step 1: Clone the Repository
+```bash
+# Clone the repository to your local machine
+git clone https://github.com/your-username/visionguard-ai.git
+cd visionguard-ai
 ```
 
-### Services & Port Mappings:
-| Container | Role | Exposed Host Port |
-| :--- | :--- | :---: |
-| `visionguard-frontend` | Nginx Static Server + API Reverse Proxy | `3000` & `5173` |
-| `visionguard-backend` | FastAPI + OpenCV + scikit-learn Engine | `8000` |
+---
 
-### Persistent Docker Volumes:
-* `visionguard_uploads`: Persists uploaded images and generated heatmaps.
-* `visionguard_data`: Persists local SQLite database fallback.
+### 📦 Step 2: Environment Setup & Library Installation
+
+#### A. Backend & Machine Learning Environment (Python)
+Using `uv` (Recommended):
+```bash
+# Create a dedicated virtual environment
+uv venv .venv
+
+# Activate the virtual environment
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# Linux / macOS:
+source .venv/bin/activate
+
+# Install all required Python packages (OpenCV, scikit-learn, FastAPI, SQLAlchemy, Pillow, etc.)
+uv pip install -r backend/requirements.txt
+```
+
+*(Alternative using standard `pip`)*:
+```bash
+python -m venv .venv
+# Activate: .\.venv\Scripts\Activate.ps1 (Windows) or source .venv/bin/activate (Linux/Mac)
+pip install -r backend/requirements.txt
+```
+
+#### B. Frontend User Interface Environment (React + TypeScript)
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+---
+
+### 🗂️ Step 3: Dataset Download & Directory Structure
+
+1. Download the **BIQ2021 Benchmark Dataset** from Kaggle:
+   🔗 **[Download BIQ2021 on Kaggle](https://www.kaggle.com/datasets/nisarahmedrana/biq2021)**
+2. Unzip the downloaded dataset and place it inside `ml/datasets/new_dataset/` so the directory looks like this:
+
+```text
+visionguard-ai/
+└── ml/
+    └── datasets/
+        ├── manifest.csv               # Master combined manifest
+        └── new_dataset/               # <-- Place downloaded Kaggle dataset here
+            ├── BIQ2021.csv            # MOS score annotations
+            ├── Images (1).jpg
+            ├── Images (2).jpg
+            ├── ...
+            └── Images (12000).jpg     # 12,000 benchmark images
+```
+
+---
+
+### 🧠 Step 4: Feature Extraction & Automated Model Training (`.joblib` Generation)
+
+#### A. Run Multi-Core Feature Extraction (15-D Computer Vision Metrics)
+Extract physical sharpness, noise, exposure, and color vectors across the 12,000 real images in parallel:
+```bash
+# Using uv:
+uv run python ml/training/process_real_dataset.py
+
+# Or with activated venv:
+python ml/training/process_real_dataset.py
+```
+
+#### B. Train the Dual-Head Random Forest Ensemble
+Execute model training across the stratified 80/20 train/test partition:
+```bash
+# Using uv:
+uv run python ml/training/train.py --version v2.1.0
+
+# Or with activated venv:
+python ml/training/train.py --version v2.1.0
+```
+
+#### 🔄 Automatic Artifact Generation:
+Running `train.py` automatically compiles, evaluates, and exports the following files:
+* `ml/models/quality_classifier.joblib` *(150-Tree Defect Classifier weights)*
+* `ml/models/quality_regressor.joblib` *(150-Tree Quality Score Regressor weights)*
+* `ml/models/feature_names.json` *(Ordered 15-D feature schema)*
+* `ml/models/model_metadata.json` *(Model hyperparameters and version tag)*
+* `ml/evaluation/evaluation_summary.json` *(Machine-readable benchmark metrics)*
+* `ml/evaluation/confusion_matrix.txt` *(Multi-class test confusion matrix)*
+* `ml/evaluation/feature_importance.txt` *(Ranked Gini importance breakdown)*
+
+> [!NOTE]
+> Synchronize generated model weights to the backend directory:
+> ```bash
+> # Copy trained models to backend service directory:
+> cp ml/models/* backend/app/ml/models/
+> ```
+
+---
+
+### 🗄️ Step 5: Database & Environment Configuration
+
+VisionGuard AI works **out-of-the-box with zero database configuration** using automatic local SQLite storage.
+
+*(Optional Cloud PostgreSQL / Supabase Integration)*:
+If connecting to a remote Supabase cloud database, create `backend/.env`:
+```env
+DATABASE_URL=postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres
+SUPABASE_URL=https://[YOUR-PROJECT-REF].supabase.co
+SUPABASE_KEY=[YOUR-ANON-KEY]
+```
+
+---
+
+### 🚀 Step 6: Launching the Backend & Frontend
+
+#### Terminal 1: Start the FastAPI Backend Server
+```bash
+# Navigate to backend directory
+cd backend
+
+# Run with uvicorn ASGI server
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+* 🟢 **Backend API**: [http://localhost:8000](http://localhost:8000)
+* 📖 **Interactive Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
+* 🩺 **Health Check**: [http://localhost:8000/health](http://localhost:8000/health)
+
+#### Terminal 2: Start the Vite + React Frontend
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Start the Vite development server
+npm run dev
+```
+* 🌐 **Web Dashboard**: [http://localhost:5173](http://localhost:5173)
+
+---
+
+### 🧪 Step 7: Running the Automated 51-Test QA Suite
+
+Run the full automated test suite covering validation, 15-D feature extractors, numerical edge cases, ML inferences, heatmap generators, and batch endpoints:
+
+```bash
+# Run all backend unit & integration tests:
+uv run pytest backend/tests -v
+
+# Verify frontend TypeScript build:
+cd frontend && npm run build
+```
+
+---
+
+### 🐳 Step 8: Alternative One-Command Local Docker Deployment
+
+To launch the complete isolated production environment locally using Docker Compose:
+
+```bash
+docker compose up --build -d
+```
+* Access frontend at `http://localhost:3000` or `http://localhost:5173`
+* Access backend at `http://localhost:8000/docs`
+
+---
+
+### ☁️ Step 9: Free Cloud Deployment (Render.com & Hugging Face Spaces)
+
+You can deploy the Docker container to **100% free cloud platforms** with zero hosting fees:
+
+#### Option A: Render.com (Recommended Full-Stack Free Web Service)
+1. Sign up at [https://render.com](https://render.com) using your GitHub account.
+2. Click **New +** $\rightarrow$ **Web Service** $\rightarrow$ Link your `visionguard-ai` repository.
+3. Configure:
+   * **Runtime**: `Docker`
+   * **Dockerfile Path**: `Dockerfile`
+   * **Instance Type**: `Free` (512MB RAM)
+4. Add Environment Variable:
+   * `PORT` = `8000`
+5. Click **Deploy Web Service**. Render builds the image and provides a live public HTTPS URL (e.g. `https://visionguard-ai.onrender.com`).
+
+#### Option B: Hugging Face Spaces (Free 16GB RAM for AI/ML)
+1. Create a new Space at [https://huggingface.co/spaces](https://huggingface.co/spaces).
+2. Set SDK to **Docker** $\rightarrow$ Hardware to **Free (2 vCPU • 16 GB RAM)**.
+3. Push your repository to the Space remote. It will automatically build and host the full application with free continuous HTTPS.
 
 ---
 
@@ -418,8 +568,8 @@ docker compose up --build -d
 
 VisionGuard AI features a **51-test automated suite** covering all layers with 0 external network dependencies:
 
-```powershell
-.\.venv\Scripts\pytest backend/tests -v
+```bash
+uv run pytest backend/tests -v
 ```
 
 ```text

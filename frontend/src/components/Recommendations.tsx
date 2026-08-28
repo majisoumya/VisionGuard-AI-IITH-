@@ -3,17 +3,18 @@ import { Lightbulb, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react
 import { IssueDetail } from '../types';
 
 interface RecommendationsProps {
-  issues: IssueDetail[];
+  issues?: IssueDetail[];
   qualityScore?: number;
-  qualityLabel: string;
+  qualityLabel?: string;
 }
 
 export const Recommendations: React.FC<RecommendationsProps> = ({
-  issues,
-  qualityLabel,
+  issues = [],
+  qualityLabel = 'ACCEPTABLE',
 }) => {
-  const getFixSuggestions = (issueType: string): { title: string; steps: string[] } => {
-    switch (issueType.toLowerCase()) {
+  const getFixSuggestions = (issueType?: string): { title: string; steps: string[] } => {
+    const normalizedType = (issueType || '').toLowerCase();
+    switch (normalizedType) {
       case 'blur':
         return {
           title: 'Optical Sharpness & Motion Correction',
@@ -69,7 +70,8 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
     }
   };
 
-  const isPristine = issues.length === 0 || qualityLabel === 'ACCEPTABLE';
+  const safeIssues = Array.isArray(issues) ? issues : [];
+  const isPristine = safeIssues.length === 0 || qualityLabel.toUpperCase() === 'ACCEPTABLE';
 
   return (
     <div className="glass-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
@@ -101,8 +103,9 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          {issues.map((issue, idx) => {
-            const suggestion = getFixSuggestions(issue.type);
+          {safeIssues.map((issue, idx) => {
+            const rawType = issue.type || (issue as any).issue_type || 'Unknown';
+            const suggestion = getFixSuggestions(rawType);
             return (
               <div
                 key={idx}
@@ -114,7 +117,7 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
                     {suggestion.title}
                   </h4>
                   <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 ml-auto">
-                    {issue.severity} priority
+                    {issue.severity || 'medium'} priority
                   </span>
                 </div>
 

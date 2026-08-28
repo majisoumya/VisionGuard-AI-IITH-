@@ -1,7 +1,7 @@
 {
   "model_name": "VisionGuard AI Quality Assessment Engine",
-  "model_version": "v1.0.0",
-  "created_at": "2026-08-27T18:58:49.605973+00:00",
+  "model_version": "v2.1.0",
+  "created_at": "2026-08-28T05:24:54.921238+00:00",
   "framework": "scikit-learn",
   "classifier_type": "RandomForestClassifier",
   "regressor_type": "RandomForestRegressor",
@@ -26,18 +26,19 @@
   "target_classes": [
     "blur",
     "clean",
+    "degraded",
     "noise",
     "overexposure",
     "severe_degradation",
     "underexposure"
   ],
-  "num_classes": 6,
+  "num_classes": 7,
   "classifier_hyperparameters": {
     "bootstrap": true,
     "ccp_alpha": 0.0,
-    "class_weight": "balanced",
+    "class_weight": null,
     "criterion": "gini",
-    "max_depth": 12,
+    "max_depth": 16,
     "max_features": "sqrt",
     "max_leaf_nodes": null,
     "max_samples": null,

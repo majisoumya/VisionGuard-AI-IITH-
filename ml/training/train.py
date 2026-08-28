@@ -92,11 +92,11 @@ def train_models(
     # 1. Defect Classification Model
     clf = RandomForestClassifier(
         n_estimators=n_estimators,
-        max_depth=12,
+        max_depth=16,
         min_samples_split=3,
         min_samples_leaf=1,
         random_state=seed,
-        class_weight="balanced",
+        class_weight=None,
         n_jobs=-1,
     )
     clf.fit(X_train, y_train_cls)

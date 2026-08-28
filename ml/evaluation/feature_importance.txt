@@ -1,17 +1,17 @@
 FEATURE IMPORTANCE RANKING (GINI IMPORTANCE)
 ==================================================
-noise_estimate           : 15.00%
-laplacian_variance       : 13.71%
-edge_density             : 9.74%
-dark_pixel_ratio         : 8.53%
-michelson_contrast       : 7.03%
-entropy                  : 6.63%
-mean_brightness          : 6.38%
-colorfulness             : 6.28%
-dynamic_range            : 5.58%
-saturation_std           : 5.53%
-bright_pixel_ratio       : 5.01%
-tenengrad_gradient       : 3.94%
-mean_saturation          : 3.06%
-brightness_std           : 1.96%
-contrast_rms             : 1.62%
+dark_pixel_ratio         : 30.96%
+bright_pixel_ratio       : 18.94%
+mean_brightness          : 12.35%
+laplacian_variance       : 7.01%
+noise_estimate           : 4.78%
+entropy                  : 3.62%
+edge_density             : 3.60%
+tenengrad_gradient       : 3.41%
+michelson_contrast       : 3.25%
+brightness_std           : 2.80%
+contrast_rms             : 2.79%
+mean_saturation          : 2.05%
+colorfulness             : 1.54%
+saturation_std           : 1.51%
+dynamic_range            : 1.40%

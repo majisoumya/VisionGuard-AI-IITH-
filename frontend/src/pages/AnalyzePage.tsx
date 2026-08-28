@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, RefreshCw, AlertTriangle, Clock, CheckCircle, Image as ImageIcon } from 'lucide-react';
+import { RefreshCw, AlertTriangle, Clock, CheckCircle, Image as ImageIcon, Play, Loader2 } from 'lucide-react';
 import { Dropzone } from '../components/Dropzone';
 import { QualityGauge } from '../components/QualityGauge';
 import { HeatmapViewer } from '../components/HeatmapViewer';
@@ -72,43 +72,64 @@ export const AnalyzePage: React.FC = () => {
 
           {/* Image Selected Preview Card */}
           {selectedFile && previewUrl && (
-            <div className="glass-card rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 overflow-hidden">
-                <div className="w-14 h-14 rounded-xl bg-slate-950 overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
-                  <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
-                </div>
-                <div className="overflow-hidden">
-                  <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
-                    {selectedFile.name}
+            <div className="glass-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4 animate-slide-up">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <div className="w-12 h-12 rounded-xl bg-slate-950 overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
+                    <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {(selectedFile.size / 1024).toFixed(1)} KB • {selectedFile.type || 'image'}
+                  <div className="overflow-hidden">
+                    <div className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                      {selectedFile.name}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {(selectedFile.size / 1024).toFixed(1)} KB • {selectedFile.type || 'image'}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={handleClear}
                   disabled={isLoading}
-                  className="px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all disabled:opacity-50"
                 >
                   Change
                 </button>
+              </div>
+
+              {/* Large Image Preview with Scanning Laser */}
+              <div className="relative w-full h-72 sm:h-96 rounded-xl bg-slate-950 overflow-hidden flex items-center justify-center border border-slate-200 dark:border-slate-800">
+                <img
+                  src={previewUrl}
+                  alt="Selected preview"
+                  className="max-h-full max-w-full object-contain transition-all duration-300"
+                />
+
+                {/* Scanning Laser Beam during active analysis */}
+                {isLoading && <div className="laser-scanner" />}
+              </div>
+
+              {/* Action Controls */}
+              <div className="pt-2">
                 <button
+                  type="button"
                   onClick={handleAnalyze}
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white text-xs font-bold shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 transition-all disabled:opacity-50"
+                  className="relative overflow-hidden w-full px-8 py-3.5 rounded-xl bg-gradient-to-r from-teal-500 via-cyan-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white text-sm font-black tracking-wide shadow-xl shadow-teal-500/25 hover:shadow-teal-500/40 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed glow-teal"
                 >
+                  {/* Shimmer sweep effect */}
+                  <span className="absolute inset-0 shimmer-sweep pointer-events-none opacity-40" />
+
                   {isLoading ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Analyzing...</span>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span>Executing Computer Vision & ML Inference...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>Analyze Image</span>
+                      <Play className="w-5 h-5 fill-white" />
+                      <span>Run Complete Quality Analysis</span>
                     </>
                   )}
                 </button>

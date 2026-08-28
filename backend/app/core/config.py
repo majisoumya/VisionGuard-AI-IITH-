@@ -1,7 +1,17 @@
+import os
+from pathlib import Path
 from functools import lru_cache
 from typing import List, Union, Optional
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Determine absolute path to backend/.env and root .env
+_backend_dir = Path(__file__).resolve().parent.parent.parent
+_env_files = [
+    str(_backend_dir / ".env"),
+    str(_backend_dir.parent / ".env"),
+    ".env",
+]
 
 
 class Settings(BaseSettings):
@@ -9,7 +19,7 @@ class Settings(BaseSettings):
     Application configuration loaded from environment variables and/or .env file.
     """
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_env_files,
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False
@@ -65,7 +75,6 @@ class Settings(BaseSettings):
             url = url.replace("postgres://", "postgresql://", 1)
         elif url.startswith("sqlite:///./"):
             # Resolve relative SQLite path to backend directory
-            from pathlib import Path
             backend_dir = Path(__file__).resolve().parent.parent.parent
             db_filename = url.replace("sqlite:///./", "")
             db_path = (backend_dir / db_filename).resolve()
@@ -73,9 +82,8 @@ class Settings(BaseSettings):
         return url
 
 
-@lru_cache()
 def get_settings() -> Settings:
     """
-    Returns a cached singleton instance of Settings.
+    Returns Settings instance loaded dynamically.
     """
     return Settings()

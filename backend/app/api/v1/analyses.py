@@ -43,14 +43,14 @@ def list_analyses(
     response_model=AnalysisDetailResponse,
     status_code=status.HTTP_200_OK,
     summary="Get Analysis by ID",
-    description="Retrieve full details for a specific analysis, including detected defects, metrics, and explanations.",
+    description="Retrieve full details for a specific analysis, including detected defects, metrics, explanations, and spatial heatmap.",
 )
 def get_analysis(
     analysis_id: str,
     db: Session = Depends(get_db),
 ) -> AnalysisDetailResponse:
     """
-    Returns complete details of a specific image evaluation record.
+    Returns complete details of a specific image evaluation record including heatmap.
     """
     analysis = AnalysisService.get_analysis_by_id(db, analysis_id)
     if not analysis:
@@ -58,7 +58,27 @@ def get_analysis(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Analysis with ID '{analysis_id}' not found.",
         )
-    return analysis
+    
+    return AnalysisDetailResponse(
+        id=analysis.id,
+        original_filename=analysis.original_filename,
+        stored_filename=analysis.stored_filename,
+        file_type=analysis.file_type,
+        file_size=analysis.file_size,
+        image_width=analysis.image_width,
+        image_height=analysis.image_height,
+        quality_score=analysis.quality_score,
+        quality_label=analysis.quality_label,
+        overall_confidence=analysis.overall_confidence,
+        processing_time_ms=analysis.processing_time_ms,
+        model_version=analysis.model_version,
+        image_statistics=analysis.image_statistics,
+        explanation=analysis.explanation,
+        heatmap_data=analysis.heatmap_data,
+        heatmap=analysis.heatmap_data,
+        created_at=analysis.created_at,
+        issues=analysis.issues,
+    )
 
 
 @router.delete(
@@ -86,7 +106,7 @@ def delete_analysis(
 @router.get(
     "/media/{filename}",
     summary="Serve Uploaded Image or Heatmap Overlay",
-    description="Returns the raw image or generated heatmap overlay file.",
+    description="Returns the raw image or generated heatmap overlay file with on-the-fly regeneration fallback.",
 )
 def get_media_file(filename: str):
     """
@@ -100,6 +120,21 @@ def get_media_file(filename: str):
     safe_name = Path(filename).name
     upload_dir = ImageValidatorService.get_upload_directory()
     file_path = upload_dir / safe_name
+
+    if not file_path.exists() or not file_path.is_file():
+        # If this is a heatmap image, dynamically regenerate it from the stored source image
+        if safe_name.startswith("heatmap_"):
+            source_filename = safe_name.replace("heatmap_", "")
+            source_path = upload_dir / source_filename
+            if source_path.exists():
+                try:
+                    from app.ml.heatmap_engine import HeatmapEngine
+                    HeatmapEngine.create_and_save_heatmap(
+                        image_path=source_path,
+                        stored_filename=source_filename
+                    )
+                except Exception:
+                    pass
 
     if not file_path.exists() or not file_path.is_file():
         raise HTTPException(

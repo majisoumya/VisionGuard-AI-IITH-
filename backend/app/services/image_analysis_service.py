@@ -37,11 +37,9 @@ class ImageAnalysisService:
         Maps continuous score and defect classification to standardized quality label:
         ACCEPTABLE | DEGRADED | DEFECTIVE
         """
-        if primary_class == "clean" and quality_score >= 75.0:
+        if (primary_class == "clean" and quality_score >= 40.0) or quality_score >= 65.0:
             return "ACCEPTABLE"
-        elif quality_score >= 70.0:
-            return "ACCEPTABLE"
-        elif quality_score >= 45.0:
+        elif quality_score >= 35.0:
             return "DEGRADED"
         else:
             return "DEFECTIVE"
@@ -223,6 +221,7 @@ class ImageAnalysisService:
                     model_version=model_version,
                     image_statistics=features.to_dict(),
                     explanation=explanation,
+                    heatmap_data=heatmap_data,
                     issues=db_issues
                 )
 

@@ -25,11 +25,12 @@ CREATE TABLE IF NOT EXISTS analyses (
     quality_label VARCHAR(50) NOT NULL,
     overall_confidence DOUBLE PRECISION NOT NULL CHECK (overall_confidence >= 0.0 AND overall_confidence <= 1.0),
     
-    -- Processing Metadata & Explainability
+    -- Processing Metadata, Explainability & Spatial Heatmap
     processing_time_ms DOUBLE PRECISION NOT NULL CHECK (processing_time_ms >= 0.0),
     model_version VARCHAR(50) NOT NULL DEFAULT 'v1.0.0',
     image_statistics JSONB DEFAULT '{}'::JSONB,
     explanation JSONB DEFAULT '{}'::JSONB,
+    heatmap_data JSONB DEFAULT '{}'::JSONB,
     
     -- Timestamp
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

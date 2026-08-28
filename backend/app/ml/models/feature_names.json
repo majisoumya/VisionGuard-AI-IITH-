@@ -1,0 +1,17 @@
+[
+  "laplacian_variance",
+  "tenengrad_gradient",
+  "mean_brightness",
+  "brightness_std",
+  "dark_pixel_ratio",
+  "bright_pixel_ratio",
+  "dynamic_range",
+  "contrast_rms",
+  "michelson_contrast",
+  "noise_estimate",
+  "mean_saturation",
+  "saturation_std",
+  "colorfulness",
+  "entropy",
+  "edge_density"
+]

@@ -22,7 +22,7 @@ class AnalysisService:
     @staticmethod
     def create_analysis(db: Session, analysis_in: AnalysisCreate) -> Analysis:
         """
-        Persists a new image analysis record along with any detected quality issues.
+        Persists a new image analysis record along with any detected quality issues and heatmap metadata.
         """
         analysis = Analysis(
             original_filename=analysis_in.original_filename,
@@ -38,6 +38,7 @@ class AnalysisService:
             model_version=analysis_in.model_version,
             image_statistics=analysis_in.image_statistics,
             explanation=analysis_in.explanation,
+            heatmap_data=analysis_in.heatmap_data,
         )
         
         # Attach issues
@@ -61,9 +62,28 @@ class AnalysisService:
     def get_analysis_by_id(db: Session, analysis_id: str) -> Optional[Analysis]:
         """
         Retrieves a single analysis record by its primary key UUID.
+        If heatmap_data is missing, attempts dynamic generation if the source image is available.
         """
         stmt = select(Analysis).where(Analysis.id == analysis_id)
-        return db.scalars(stmt).first()
+        analysis = db.scalars(stmt).first()
+        if analysis and not analysis.heatmap_data:
+            try:
+                from app.services.image_validator import ImageValidatorService
+                from app.ml.heatmap_engine import HeatmapEngine
+                upload_dir = ImageValidatorService.get_upload_directory()
+                file_path = upload_dir / analysis.stored_filename
+                if file_path.exists():
+                    heatmap_meta = HeatmapEngine.create_and_save_heatmap(
+                        image_path=file_path,
+                        stored_filename=analysis.stored_filename
+                    )
+                    analysis.heatmap_data = heatmap_meta
+                    db.add(analysis)
+                    db.commit()
+                    db.refresh(analysis)
+            except Exception as e:
+                logger.warning(f"Could not auto-generate missing heatmap for {analysis_id}: {e}")
+        return analysis
 
     @staticmethod
     def list_analyses(

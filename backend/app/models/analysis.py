@@ -32,9 +32,10 @@ class Analysis(Base):
     processing_time_ms = Column(Float, nullable=False)
     model_version = Column(String(50), nullable=False, default="v1.0.0")
     
-    # Explainability & Extra Statistics (JSON format)
+    # Explainability, Heatmap & Extra Statistics (JSON format)
     image_statistics = Column(JSON, nullable=True)
     explanation = Column(JSON, nullable=True)
+    heatmap_data = Column(JSON, nullable=True)
     
     # Timestamp
     created_at = Column(

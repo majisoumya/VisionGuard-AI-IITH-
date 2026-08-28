@@ -28,14 +28,16 @@ class DetectedIssueCreate(BaseModel):
 class DetectedIssueResponse(BaseModel):
     id: str
     analysis_id: str
+    type: str = Field(default="defect", alias="issue_type")
     issue_type: str
     severity: str
     confidence: float
+    measurement: float = Field(default=0.0, alias="score_or_measurement")
     score_or_measurement: float
     description: Optional[str] = None
     created_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 
 # ==========================================
@@ -148,6 +150,7 @@ class AnalysisBase(BaseModel):
     model_version: str = "v1.0.0"
     image_statistics: Optional[Dict[str, Any]] = None
     explanation: Optional[Dict[str, Any]] = None
+    heatmap_data: Optional[Dict[str, Any]] = None
 
 
 class AnalysisCreate(AnalysisBase):
@@ -175,10 +178,11 @@ class AnalysisSummaryResponse(BaseModel):
 
 
 class AnalysisDetailResponse(AnalysisBase):
-    """Comprehensive analysis response including related issues and metrics."""
+    """Comprehensive analysis response including related issues, metrics, and heatmap."""
     id: str
     created_at: datetime
     issues: List[DetectedIssueResponse] = Field(default_factory=list)
+    heatmap: Optional[HeatmapMetadata] = None
 
     model_config = ConfigDict(from_attributes=True)
 

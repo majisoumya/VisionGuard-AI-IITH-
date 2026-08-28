@@ -1,0 +1,10 @@
+CONFUSION MATRIX
+Labels: blur, clean, noise, overexposure, severe_degradation, underexposure
+
+                    blur  clean  noise  overexposure  severe_degradation  underexposure
+blur                  18      0      0             0                   0              0
+clean                  0      6      0             0                   0              0
+noise                  0      0     18             0                   0              0
+overexposure           0      0      0            18                   0              0
+severe_degradation     0      0      0             0                  18              0
+underexposure          0      0      0             0                   0             18

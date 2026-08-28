@@ -1,0 +1,157 @@
+{
+  "evaluation_timestamp": "2026-08-27T18:58:49.514894+00:00",
+  "random_seed": 42,
+  "train_samples": 384,
+  "test_samples": 96,
+  "classes": [
+    "blur",
+    "clean",
+    "noise",
+    "overexposure",
+    "severe_degradation",
+    "underexposure"
+  ],
+  "classification": {
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "precision_macro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_weighted": 1.0,
+    "f1_macro": 1.0,
+    "f1_weighted": 1.0,
+    "per_class_report": {
+      "blur": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 18.0
+      },
+      "clean": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "noise": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 18.0
+      },
+      "overexposure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 18.0
+      },
+      "severe_degradation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 18.0
+      },
+      "underexposure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 18.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 96.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 96.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "blur",
+        "clean",
+        "noise",
+        "overexposure",
+        "severe_degradation",
+        "underexposure"
+      ],
+      "matrix": [
+        [
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ]
+    }
+  },
+  "regression": {
+    "r2_score": 0.945,
+    "mae": 3.7152,
+    "rmse": 5.8812
+  },
+  "feature_importance": {
+    "noise_estimate": 0.15003,
+    "laplacian_variance": 0.13715,
+    "edge_density": 0.09736,
+    "dark_pixel_ratio": 0.08534,
+    "michelson_contrast": 0.07033,
+    "entropy": 0.06629,
+    "mean_brightness": 0.06378,
+    "colorfulness": 0.06284,
+    "dynamic_range": 0.05581,
+    "saturation_std": 0.05526,
+    "bright_pixel_ratio": 0.05006,
+    "tenengrad_gradient": 0.03937,
+    "mean_saturation": 0.03056,
+    "brightness_std": 0.01962,
+    "contrast_rms": 0.01619
+  }
+}
